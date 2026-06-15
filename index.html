@@ -1,0 +1,1168 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#1a1a2e">
+<link rel="manifest" href="manifest.json">
+<title>Workout — Guida Completa</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #0f0f1a;
+    --surface: #1a1a2e;
+    --surface2: #22223b;
+    --accent: #e8c547;
+    --accent2: #7b9cff;
+    --accent3: #6ee7b7;
+    --text: #f0ede8;
+    --text-muted: #8888aa;
+    --danger: #ff6b6b;
+    --radius: 16px;
+    --radius-sm: 8px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overscroll-behavior: none;
+  }
+
+  /* HEADER */
+  .header {
+    background: var(--surface);
+    padding: 20px 20px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom: 1px solid rgba(255,255,255,0.06);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+
+  .logo {
+    width: 40px;
+    height: 40px;
+    background: var(--accent);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .header-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    line-height: 1.2;
+    color: var(--text);
+  }
+
+  .header-sub {
+    font-size: 12px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  /* NAV TABS */
+  .nav-tabs {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 1px;
+  }
+
+  .nav-tabs::-webkit-scrollbar { display: none; }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    color: var(--text-muted);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 10px 16px;
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all 0.2s;
+  }
+
+  .tab-btn.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  /* CONTENT */
+  .content {
+    padding: 20px;
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; }
+
+  /* ALERT BOX */
+  .alert {
+    background: rgba(255,107,107,0.12);
+    border: 1px solid rgba(255,107,107,0.3);
+    border-left: 3px solid var(--danger);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #ffd0d0;
+  }
+
+  .alert strong { color: var(--danger); }
+
+  /* SECTION TITLES */
+  .section-label {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 12px;
+    margin-top: 28px;
+  }
+
+  .section-label:first-child { margin-top: 0; }
+
+  /* EXERCISE CARD */
+  .exercise-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    margin-bottom: 12px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.05);
+    transition: border-color 0.2s;
+  }
+
+  .exercise-card.open { border-color: rgba(232,197,71,0.2); }
+
+  .exercise-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .ex-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+
+  .ex-icon.petto { background: rgba(123,156,255,0.15); }
+  .ex-icon.schiena { background: rgba(110,231,183,0.15); }
+  .ex-icon.spalle { background: rgba(232,197,71,0.15); }
+  .ex-icon.core { background: rgba(251,146,60,0.15); }
+  .ex-icon.gambe { background: rgba(196,167,255,0.15); }
+  .ex-icon.cardio { background: rgba(252,211,77,0.15); }
+
+  .ex-meta { flex: 1; }
+
+  .ex-name {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.3;
+  }
+
+  .ex-tag {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 3px;
+  }
+
+  .ex-series {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .ex-chevron {
+    font-size: 14px;
+    color: var(--text-muted);
+    transition: transform 0.25s;
+    margin-left: 4px;
+  }
+
+  .exercise-card.open .ex-chevron { transform: rotate(180deg); }
+
+  .exercise-body {
+    display: none;
+    padding: 0 16px 18px;
+    border-top: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .exercise-card.open .exercise-body { display: block; }
+
+  .step-list {
+    margin-top: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .step {
+    display: flex;
+    gap: 12px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .step-num {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--surface2);
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .tip-box {
+    background: rgba(110,231,183,0.08);
+    border: 1px solid rgba(110,231,183,0.2);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--accent3);
+    line-height: 1.6;
+  }
+
+  .tip-box strong { font-weight: 600; }
+
+  .warn-box {
+    background: rgba(255,107,107,0.08);
+    border: 1px solid rgba(255,107,107,0.2);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    margin-top: 10px;
+    font-size: 13px;
+    color: #ffaaaa;
+    line-height: 1.6;
+  }
+
+  /* PROGRESSIVITY */
+  .prog-block {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 12px;
+    border: 1px solid rgba(255,255,255,0.05);
+  }
+
+  .prog-phase {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+
+  .phase-badge {
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 4px 10px;
+    border-radius: 20px;
+    white-space: nowrap;
+  }
+
+  .phase-badge.fase1 { background: rgba(110,231,183,0.15); color: var(--accent3); }
+  .phase-badge.fase2 { background: rgba(123,156,255,0.15); color: var(--accent2); }
+  .phase-badge.fase3 { background: rgba(232,197,71,0.15); color: var(--accent); }
+
+  .phase-weeks {
+    font-size: 13px;
+    color: var(--text-muted);
+  }
+
+  .prog-content {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #ccc;
+  }
+
+  .prog-content ul {
+    margin-top: 8px;
+    padding-left: 18px;
+  }
+
+  .prog-content li {
+    margin-bottom: 5px;
+  }
+
+  .prog-content strong { color: var(--text); }
+
+  /* RULES */
+  .rule-card {
+    background: var(--surface);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 10px;
+    border: 1px solid rgba(255,255,255,0.05);
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .rule-icon { font-size: 22px; flex-shrink: 0; }
+
+  .rule-content strong {
+    display: block;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .rule-content { color: #bbb; }
+
+  /* PAIN PROTOCOL */
+  .pain-card {
+    background: rgba(255,107,107,0.07);
+    border: 1px solid rgba(255,107,107,0.2);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 10px;
+  }
+
+  .pain-level {
+    font-size: 12px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .pain-level.green { color: var(--accent3); }
+  .pain-level.yellow { color: var(--accent); }
+  .pain-level.red { color: var(--danger); }
+
+  .pain-desc {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #ccc;
+  }
+
+  /* STRETCH */
+  .stretch-row {
+    background: var(--surface);
+    border-radius: var(--radius-sm);
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+
+  .stretch-row strong {
+    display: block;
+    color: var(--text);
+    margin-bottom: 4px;
+  }
+
+  .stretch-row span { color: #aaa; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 30px 20px;
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.8;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo">🏋️</div>
+    <div>
+      <div class="header-title">Workout Guide</div>
+      <div class="header-sub">Programma personalizzato — L5S1 sicuro</div>
+    </div>
+  </div>
+  <nav class="nav-tabs">
+    <button class="tab-btn active" onclick="switchTab('giorno1')">Giorno 1</button>
+    <button class="tab-btn" onclick="switchTab('giorno4')">Giorno 4</button>
+    <button class="tab-btn" onclick="switchTab('cardio')">Cardio</button>
+    <button class="tab-btn" onclick="switchTab('stretch')">Stretching</button>
+    <button class="tab-btn" onclick="switchTab('progressivita')">Progressività</button>
+    <button class="tab-btn" onclick="switchTab('regole')">Regole</button>
+  </nav>
+</div>
+
+<div class="content">
+
+  <!-- GIORNO 1 -->
+  <div id="tab-giorno1" class="tab-content active">
+    <div class="alert">
+      <strong>⚠️ Prima di ogni sessione pesi</strong> — 10 minuti di riscaldamento: 5 min cyclette a ritmo blando + stretching lombare (vedi tab Stretching). Mai iniziare a freddo.
+    </div>
+
+    <div class="section-label">Giorno 1 — Petto · Spalle · Dorso · Core</div>
+
+    <!-- PANCA PIANA -->
+    <div class="exercise-card" id="ex-pp">
+      <div class="exercise-header" onclick="toggleEx('ex-pp')">
+        <div class="ex-icon petto">🏋️</div>
+        <div class="ex-meta">
+          <div class="ex-name">Panca Piana</div>
+          <div class="ex-tag">Petto · Tricipiti · Spalle ant.</div>
+        </div>
+        <div class="ex-series">3 × 10–12</div>
+        <span class="ex-chevron">▼</span>
+      </div>
+      <div class="exercise-body">
+        <div class="step-list">
+          <div class="step"><div class="step-num">1</div><div>Sdraiati sulla panca piana. I piedi sono appoggiati a terra, piatti, leggermente più larghi delle spalle. <strong>Non sollevare i piedi</strong> — è fondamentale per stabilizzare la colonna.</div></div>
+          <div class="step"><div class="step-num">2</div><div>Iperestensione naturale della schiena: deve esserci un piccolo arco lombare, ma non esagerato. Le scapole sono retratte e depresse (tirate indietro e verso il basso) e rimangono così per tutta la serie.</div></div>
+          <div class="step"><div class="step-num">3</div><div>Impugna il bilanciere con una presa leggermente più larga delle spalle (o i manubri, uno per mano). I polsi sono dritti, non piegati all'indietro.</div></div>
+          <div class="step"><div class="step-num">4</div><div>Scendi il bilanciere lentamente verso il basso del petto (non verso il collo), in 2–3 secondi. Il gomito forma circa 45–75° con il busto — non spalancare le braccia a 90°.</div></div>
+          <div class="step"><div class="step-num">5</div><div>Spingi verso l'alto espirando, in modo esplosivo ma controllato. Non bloccare i gomiti in cima — mantieni una leggera flessione.</div></div>
+          <div class="step"><div class="step-num">6</div><div>Recupero: 90 secondi tra le serie nelle prime settimane, poi scendi a 60–75 secondi quando ti senti solido.</div></div>
+        </div>
+        <div class="tip-box"><strong>💡 Con i manubri:</strong> preferibile all'inizio — più sicuro da solo, permette un range di movimento leggermente più naturale e riduce il rischio di squilibri tra i due lati.</div>
+        <div class="warn-box">🚨 Se senti dolore alla spalla (non bruciore muscolare), fermati. Non caricare mai oltre il peso che ti permette di mantenere la tecnica perfetta.</div>
+      </div>
+    </div>
+
+    <!-- PANCA INCLINATA -->
+    <div class="exercise-card" id="ex-pi">
+      <div class="exercise-header" onclick="toggleEx('ex-pi')">
+        <div class="ex-icon petto">📐</div>
+        <div class="ex-meta">
+          <div class="ex-name">Panca Inclinata</div>
+          <div class="ex-tag">Petto alto · Spalle ant.</div>
+        </div>
+        <div class="ex-series">3 × 10</div>
+        <span class="ex-chevron">▼</span>
+      </div>
+      <div class="exercise-body">
+        <div class="step-list">
+          <div class="step"><div class="step-num">1</div><div>Regola l'inclinazione tra 30° e 45°. Angoli superiori spostano il lavoro troppo sulle spalle; angoli inferiori si avvicinano alla piana. 30–35° è il punto dolce per il petto alto.</div></div>
+          <div class="step"><div class="step-num">2</div><div>Siediti e poi appoggiati, portando i manubri sulle cosce prima di sdraiarti. Piedi a terra, scapole retratte e depresse come nella piana.</div></div>
+          <div class="step"><div class="step-num">3</div><div>Scendi i manubri in modo controllato portandoli verso l'ascella (non verso la clavicola). Il gomito scende a 45–60° rispetto al busto.</div></div>
+          <div class="step"><div class="step-num">4</div><div>Spingi verso l'alto e leggermente verso l'interno, immaginando di "abbracciare" qualcosa di grande. Non sbattere i manubri in cima.</div></div>
+        </div>
+        <div class="tip-box"><strong>💡 Ordine delle serie:</strong> esegui la piana prima e la inclinata dopo — il muscolo è già caldo e il petto alto richiede meno peso per essere stimolato.</div>
+      </div>
+    </div>
+
+    <!-- REMATORE SU PANCA -->
+    <div class="exercise-card" id="ex-rem">
+      <div class="exercise-header" onclick="toggleEx('ex-rem')">
+        <div class="ex-icon schiena">🤸</div>
+        <div class="ex-meta">
+          <div class="ex-name">Rematore con Manubrio su Panca</div>
+          <div class="ex-tag">Gran dorsale · Romboidi · Bicipite</div>
+        </div>
+        <div class="ex-series">3 × 12 per lato</div>
+        <span class="ex-chevron">▼</span>
+      </div>
+      <div class="exercise-body">
+        <div class="step-list">
+          <div class="step"><div class="step-num">1</div><div>Metti il ginocchio destro e la mano destra sulla panca piana. Il busto è parallelo al pavimento, schiena <strong>piatta e neutra</strong> — non curva né iperestesa. Questa posizione protegge completamente la L5S1.</div></div>
+          <div class="step"><div class="step-num">2</div><div>Il piede sinistro è a terra, leggermente arretrato. Prendi il manubrio con la mano sinistra, braccio disteso verso il basso. Il palmo guarda il corpo.</div></div>
+          <div class="step"><div class="step-num">3</div><div>Tira il manubrio verso il fianco (non verso il petto), immaginando di portare il gomito il più in alto possibile. Il gomito sfiora il busto durante la salita.</div></div>
+          <div class="step"><div class="step-num">4</div><div>In cima, contrai il gran dorsale per un secondo — senti il muscolo lavorare. Poi scendi lentamente in 2–3 secondi, distendendo completamente il braccio.</div></div>
+          <div class="step"><div class="step-num">5</div><div>Non ruotare il busto durante il movimento. Se devi farlo, il peso è troppo alto.</div></div>
+        </div>
+        <div class="tip-box"><strong>💡 Esercizio chiave per te.</strong> È il modo più sicuro per allenare il dorso con l'ernia L5S1 — la posizione con appoggio al ginocchio annulla quasi completamente il carico sulla colonna. Non saltarlo mai.</div>
+      </div>
+    </div>
+
+    <!-- SHOULDER PRESS -->
+    <div class="exercise-card" id="ex-sp">
+      <div class="exercise-header" onclick="toggleEx('ex-sp')">
+        <div class="ex-icon spalle">💪</div>
+        <div class="ex-meta">
+          <div class="ex-name">Shoulder Press Seduto</div>
+          <div class="ex-tag">Deltoide · Tricipite · Trapezio</div>
+        </div>
+        <div class="ex-series">3 × 10</div>
+        <span class="ex-chevron">▼</span>
+      </div>
+      <div class="exercise-body">
+        <div class="step-list">
+          <div class="step"><div class="step-num">1</div><div>Siediti sulla panca (preferibilmente con schienale, o sulla panca inclinata a 90°). Piedi ben a terra. Schiena aderente allo schienale per tutto il movimento.</div></div>
+          <div class="step"><div class="step-num">2</div><div>Porta i manubri all'altezza delle orecchie con i gomiti a 90°, palmi in avanti (o leggermente ruotati verso l'interno — più comodo per le spalle).</div></div>
+          <div class="step"><div class="step-num">3</div><div>Spingi verso l'alto espirando, portando i manubri quasi a toccarsi in cima. Non bloccare i gomiti. Non arcuare la schiena per spingere più peso.</div></div>
+          <div class="step"><div class="step-num">4</div><div>Scendi lentamente fino a quando i gomiti sono leggermente sotto la linea delle spalle. Non scendere più in basso — aumenta il rischio per l'articolazione.</div></div>
+        </div>
+        <div class="warn-box">🚨 <strong>Sempre seduto, mai in piedi.</strong> La versione in piedi comprime la colonna lombare durante lo sforzo. Con l'ernia L5S1, solo la versione seduta con schienale.</div>
+      </div>
+    </div>
+
+    <!-- PLANK -->
+    <div class="exercise-card" id="ex-plk">
+      <div class="exercise-header" onclick="toggleEx('ex-plk')">
+        <div class="ex-icon core">🧱</div>
+        <div class="ex-meta">
+          <div class="ex-name">Plank Frontale</div>
+          <div class="ex-tag">Core · Trasverso dell'addome · Glutei</div>
+        </div>
+        <div class="ex-series">3 × 30–45 sec</div>
+        <span class="ex-chevron">▼</span>
+      </div>
+      <div class="exercise-body">
+        <div class="step-list">
+          <div class="step"><div class="step-num">1</div><div>Appoggiati sugli avambracci (non sulle mani — riduce il carico sul polso e migliora la stabilità). I gomiti sono sotto le spalle. Punte dei piedi a terra.</div></div>
+          <div class="step"><div class="step-num">2</div><div>Il corpo forma una linea retta dalla testa ai talloni. <strong>Niente sedere in su, niente schiena a barca.</strong> Le anche sono in linea con le spalle.</div></div>
+          <div class="step"><div class="step-num">3</div><div>Contrai l'addome come se dovessi ricevere un pugno — non trattenere il respiro. Respira normalmente, lentamente.</div></div>
+          <div class="step"><div class="step-num">4</div><div>Contrai anche i glutei: aiuta a stabilizzare la zona lombare e aumenta l'efficacia dell'esercizio.</div></div>
+          <div class="step"><div class="step-num">5</div><div>Quando senti che la forma si deteriora, fermati. Meglio 20 secondi perfetti che 60 secondi con la schiena curva.</div></div>
+        </div>
+        <div class="tip-box"><strong>💡 Progressione:</strong> parti da 3×20 secondi se è troppo faticoso. Aggiungi 5 secondi ogni settimana. Quando arrivi a 3×60 secondi solidi, puoi aggiungere varianti (plank laterale, plank con sollevamento di un arto).</div>
+        <div class="warn-box">🚨 <strong>No crunch, no sit-up.</strong> Con l'ernia L5S1, la flessione ripetuta del rachide lombare sotto carico è controindicata. Il plank è la sostituzione corretta.</div>
+      </div>
+    </div>
+
+    <!-- BIRD-DOG -->
+    <div class="exercise-card" id="ex-bd">
+      <div class="exercise-header" onclick="toggleEx('ex-bd')">
+        <div class="ex-icon core">🐦</div>
+        <div class="ex-meta">
+          <div class="ex-name">Bird-Dog</div>
+          <div class="ex-tag">Stabilizzatori lombari · Glutei · Dorsali</div>
+        </div>
+        <div class="ex-series">3 × 10 per lato</div>
+        <span class="ex-chevron">▼</span>
+      </div>
+      <div class="exercise-body">
+        <div class="step-list">
+          <div class="step"><div class="step-num">1</div><div>Posizione a quattro zampe: mani sotto le spalle, ginocchia sotto le anche. Schiena perfettamente piana — immagina di avere un bicchiere d'acqua sulla schiena che non deve cadere.</div></div>
+          <div class="step"><div class="step-num">2</div><div>Stabilizza il core (contrai leggermente l'addome). Estendi contemporaneamente il braccio destro in avanti e la gamba sinistra indietro, lentamente e in modo controllato.</div></div>
+          <div class="step"><div class="step-num">3</div><div>Mantieni la posizione per 2–3 secondi. Gli arti estesi sono paralleli al pavimento — non sollevare la gamba oltre l'anca, non alzare il braccio oltre la spalla.</div></div>
+          <div class="step"><div class="step-num">4</div><div>Riporta braccio e gamba al centro senza appoggiarli a terra, poi estendi il braccio sinistro e la gamba destra. Questo è un ciclo completo.</div></div>
+          <div class="step"><div class="step-num">5</div><div>Movimento lento, respiro costante. Non c'è fretta. La qualità del controllo è tutto.</div></div>
+        </div>
+        <div class="tip-box"><strong>💡 Esercizio fondamentale per l'ernia L5S1.</strong> Rinforza i muscoli stabilizzatori profondi della colonna (multifido, trasverso) che proteggono il disco erniato durante tutte le attività quotidiane e sportive. Non sottovalutarlo perché sembra "semplice".</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GIORNO 4 -->
+  <div id="tab-giorno4" class="tab-content">
+    <div class="alert">
+      <strong>⚠️ Attenzione particolare in questo giorno.</strong> Gli esercizi per le gambe sono quelli che più si avvicinano alla zona L5S1. Riscaldamento obbligatorio. Al primo segnale di dolore lombare (non bruciore muscolare), fermati.
+    </div>
+
+    <div class="section-label">Giorno 4 — Gambe · Glutei · Core</div>
+
+    <!-- SQUAT CON MANUBRI -->
+    <div class="exercise-card" id="ex-sq">
+      <div class="exercise-header" onclick="toggleEx('ex-sq')">
+        <div class="ex-icon gambe">🦵</div>
+        <div class="ex-meta">
+          <div class="ex-name">Squat con Manubri</div>
+          <div class="ex-tag">Quadricipiti · Glutei · Femorali</div>
+        </div>
+        <div class="ex-series">3 × 12</div>
+        <span class="ex-chevron">▼</span>
+      </div>
+      <div class="exercise-body">
+        <div class="step-list">
+          <div class="step"><div class="step-num">1</div><div>Piedi larghi come le spalle, punte leggermente verso l'esterno (10–15°). Tieni un manubrio con entrambe le mani davanti al petto (goblet squat) oppure uno per mano lungo i fianchi.</div></div>
+          <div class="step"><div class="step-num">2</div><div><strong>Il carico è nelle mani, non sulla nuca.</strong> Questo è il punto critico per l'ernia L5S1 — il bilanciere sulle spalle comprime la colonna; i manubri in mano non lo fanno.</div></div>
+          <div class="step"><div class="step-num">3</div><div>Scendi come se volessi sederti su una sedia lontana. Il petto rimane alto, la schiena rimane neutra. Le ginocchia seguono la direzione delle punte dei piedi — non collassare verso l'interno.</div></div>
+          <div class="step"><div class="step-num">4</div><div>Scendi fino a quando le cosce sono parallele al pavimento, o fin dove arrivi mantenendo la schiena dritta. Non forzare la profondità.</div></div>
+          <div class="step"><div class="step-num">5</div><div>Spinge i talloni contro il pavimento per risalire, espirando. Non piegare la schiena in avanti mentre risali.</div></div>
+        </div>
+        <div class="tip-box"><strong>💡 Versione goblet squat consigliata all'inizio:</strong> manubrio tenuto verticalmente davanti al petto con entrambe le mani. Il peso anteriore bilancia naturalmente il busto e rende più facile mantenere la schiena dritta.</div>
+      </div>
+    </div>
+
+    <!-- ROMANIAN DEADLIFT -->
+    <div class="exercise-card" id="ex-rdl">
+      <div class="exercise-header" onclick="toggleEx('ex-rdl')">
+        <div class="ex-icon gambe">📏</div>
+        <div class="ex-meta">
+          <div class="ex-name">Romanian Deadlift (RDL)</div>
+          <div class="ex-tag">Femorali · Glutei · Lombari</div>
+        </div>
+        <div class="ex-series">3 × 10 — solo se asintomatico</div>
+        <span class="ex-chevron">▼</span>
+      </div>
+      <div class="exercise-body">
+        <div class="warn-box">🚨 <strong>Eseguire SOLO nei giorni in cui la schiena è completamente asintomatica.</strong> Al minimo fastidio lombare, sostituire con un secondo set di glute bridge. Non è negoziabile.</div>
+        <div class="step-list">
+          <div class="step"><div class="step-num">1</div><div>Stai in piedi con i piedi larghi come le spalle. Tieni un manubrio in ciascuna mano davanti alle cosce, palmi rivolti verso il corpo. Carichi leggeri — questo non è un esercizio di forza massimale per te, ma di rinforzo dei posteriori della coscia.</div></div>
+          <div class="step"><div class="step-num">2</div><div>Piega leggermente le ginocchia — rimangono così per tutto il movimento. Non è uno squat; le ginocchia non si piegano ulteriormente durante la discesa.</div></div>
+          <div class="step"><div class="step-num">3</div><div>Inclina il busto in avanti mantenendo la schiena <strong>assolutamente piatta</strong>. Immagina di dover mostrare il logo sulla schiena della maglietta a qualcuno dietro di te. I manubri scivolano lungo le cosce.</div></div>
+          <div class="step"><div class="step-num">4</div><div>Scendi fino a quando senti tensione nei femorali (parte posteriore della coscia). Per molti è all'altezza del ginocchio, per altri più in basso. Non scendere oltre la tensione — lì finisce il movimento.</div></div>
+          <div class="step"><div class="step-num">5</div><div>Risali contraendo i glutei, non la schiena. Spingi i fianchi in avanti per tornare in posizione eretta.</div></div>
+        </div>
+        <div class="tip-box"><strong>💡 Alternativa sicura:</strong> se hai qualsiasi dubbio, esegui il Good Morning con solo il peso corporeo — stesso movimento, zero carico sulla colonna.</div>
+      </div>
+    </div>
+
+    <!-- STEP-UP -->
+    <div class="exercise-card" id="ex-stu">
+      <div class="exercise-header" onclick="toggleEx('ex-stu')">
+        <div class="ex-icon gambe">🪜</div>
+        <div class="ex-meta">
+          <div class="ex-name">Step-Up su Panca</div>
+          <div class="ex-tag">Quadricipiti · Glutei · Equilibrio</div>
+        </div>
+        <div class="ex-series">3 × 12 per gamba</div>
+        <span class="ex-chevron">▼</span>
+      </div>
+      <div class="exercise-body">
+        <div class="step-list">
+          <div class="step"><div class="step-num">1</div><div>Posizionati davanti alla panca piana. Tieni un manubrio in ciascuna mano lungo i fianchi (o a peso corporeo per iniziare).</div></div>
+          <div class="step"><div class="step-num">2</div><div>Appoggia il piede destro al centro della panca. Il ginocchio è a 90° circa. Non appoggiare la punta — tutto il piede deve essere sulla superficie.</div></div>
+          <div class="step"><div class="step-num">3</div><div>Spingi il tallone destro verso il basso per salire. Il lavoro lo fa la gamba sulla panca, non quella a terra che spinge. Porta il piede sinistro accanto al destro sulla panca.</div></div>
+          <div class="step"><div class="step-num">4</div><div>Scendi lentamente riportando prima il piede sinistro a terra, poi il destro. La discesa deve essere controllata — non saltare giù.</div></div>
+          <div class="step"><div class="step-num">5</div><div>Completa tutte le ripetizioni con la gamba destra, poi passa alla sinistra. Busto eretto per tutto il movimento.</div></div>
+        </div>
+        <div class="tip-box"><strong>💡 Esercizio ottimo per il trekking.</strong> Replica esattamente il gesto di salire un gradino o un sasso in sentiero. Man mano che migliori, puoi aumentare l'altezza della superficie o aggiungere peso.</div>
+      </div>
+    </div>
+
+    <!-- GLUTE BRIDGE -->
+    <div class="exercise-card" id="ex-gb">
+      <div class="exercise-header" onclick="toggleEx('ex-gb')">
+        <div class="ex-icon gambe">🌉</div>
+        <div class="ex-meta">
+          <div class="ex-name">Glute Bridge</div>
+          <div class="ex-tag">Glutei · Lombari · Core</div>
+        </div>
+        <div class="ex-series">3 × 15</div>
+        <span class="ex-chevron">▼</span>
+      </div>
+      <div class="exercise-body">
+        <div class="step-list">
+          <div class="step"><div class="step-num">1</div><div>Sdraiati supino (a faccia in su) sul tappetino. Ginocchia piegate, piedi a terra, larghezza delle anche. Braccia lungo i fianchi, palmi verso il basso.</div></div>
+          <div class="step"><div class="step-num">2</div><div>Contrai i glutei e spinge i fianchi verso il soffitto. Solleva le anche finché il busto forma una linea retta dalle spalle alle ginocchia. Non iperestendere la zona lombare.</div></div>
+          <div class="step"><div class="step-num">3</div><div>In cima, schiaccia i glutei il più possibile per 1–2 secondi. Sentili lavorare — se senti soprattutto i femorali, avvicina i piedi alle natiche.</div></div>
+          <div class="step"><div class="step-num">4</div><div>Scendi lentamente senza appoggiare completamente i fianchi a terra tra una ripetizione e l'altra (o appoggia brevemente se 15 ripetizioni sono troppe).</div></div>
+        </div>
+        <div class="tip-box"><strong>💡 Perché è fondamentale per te.</strong> I glutei forti scaricano il lavoro dalla zona lombare. Con l'ernia L5S1, glutei deboli significano più pressione sui dischi. Questo esercizio è terapeutico oltre che allenante. Progressione: aggiungi un manubrio sull'anca quando 3×15 sono facili.</div>
+      </div>
+    </div>
+
+    <!-- DEAD BUG -->
+    <div class="exercise-card" id="ex-db">
+      <div class="exercise-header" onclick="toggleEx('ex-db')">
+        <div class="ex-icon core">🐛</div>
+        <div class="ex-meta">
+          <div class="ex-name">Dead Bug</div>
+          <div class="ex-tag">Core profondo · Coordinazione · Colonna</div>
+        </div>
+        <div class="ex-series">3 × 10 per lato</div>
+        <span class="ex-chevron">▼</span>
+      </div>
+      <div class="exercise-body">
+        <div class="step-list">
+          <div class="step"><div class="step-num">1</div><div>Sdraiati supino. Porta le ginocchia a 90° sollevate da terra (come se fossi seduto su una sedia, ma sdraiato). Alza le braccia verso il soffitto, perpendicolari al pavimento.</div></div>
+          <div class="step"><div class="step-num">2</div><div>Premi attivamente la schiena contro il pavimento — questo è il punto critico. Deve rimanere in contatto con il pavimento per tutto il movimento. Se si solleva, l'esercizio è sbagliato.</div></div>
+          <div class="step"><div class="step-num">3</div><div>Estendi lentamente il braccio destro verso il pavimento sopra la testa, e contemporaneamente porta la gamba sinistra verso il pavimento (senza toccarlo). Trattieni il respiro per 2 secondi in questa posizione.</div></div>
+          <div class="step"><div class="step-num">4</div><div>Riporta braccio e gamba alla posizione iniziale, poi ripeti con braccio sinistro e gamba destra. Movimento lentissimo — 3–4 secondi per fase.</div></div>
+          <div class="step"><div class="step-num">5</div><div>Se la schiena si solleva dal pavimento, riduci il range di movimento (non estendere completamente gli arti) finché il core non è abbastanza forte.</div></div>
+        </div>
+        <div class="tip-box"><strong>💡 Coppia d'oro:</strong> Bird-Dog e Dead Bug insieme coprono la stabilizzazione della colonna in tutte le posizioni (quadrupedia e supino). Insieme al plank, sono il fondamento della salute lombare nel tempo.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARDIO -->
+  <div id="tab-cardio" class="tab-content">
+    <div class="section-label">Cardio — Tre opzioni disponibili</div>
+
+    <div class="exercise-card" id="ex-trek">
+      <div class="exercise-header" onclick="toggleEx('ex-trek')">
+        <div class="ex-icon cardio">🏔️</div>
+        <div class="ex-meta">
+          <div class="ex-name">Trekking</div>
+          <div class="ex-tag">Cardio · Gambe · Obiettivo primario</div>
+        </div>
+        <div class="ex-series">60–90 min</div>
+        <span class="ex-chevron">▼</span>
+      </div>
+      <div class="exercise-body">
+        <div class="step-list">
+          <div class="step"><div class="step-num">1</div><div><strong>Intensità:</strong> passo sostenuto ma aerobico — dovresti riuscire a parlare a frasi brevi. Non stai correndo, non stai passeggiando. Il respiro è regolare e un po' affannoso.</div></div>
+          <div class="step"><div class="step-num">2</div><div><strong>Terreno:</strong> sentieri sconnessi sono meglio dell'asfalto — attivano i muscoli stabilizzatori della caviglia e del ginocchio, preparando per il trekking vero. Varia i percorsi quando puoi.</div></div>
+          <div class="step"><div class="step-num">3</div><div><strong>Zaino:</strong> inizia senza zaino nelle prime 4 settimane. Poi aggiungi 3 kg. Poi 5 kg. Aumenta solo quando 90 min con il peso attuale ti sembra gestibile senza affaticarti eccessivamente.</div></div>
+          <div class="step"><div class="step-num">4</div><div><strong>Salite:</strong> le salite sono ottime — aumentano l'intensità senza impatto. Nelle discese, rallenta e usa i muscoli delle cosce per frenare — non le ginocchia.</div></div>
+          <div class="step"><div class="step-num">5</div><div><strong>No corsa.</strong> La corsa genera forze d'impatto sulla colonna vertebrale che con l'ernia L5S1 sono controproducenti. Il trekking veloce dà gli stessi benefici cardiovascolari senza il rischio.</div></div>
+        </div>
+        <div class="tip-box"><strong>💡 Per Samuele e Stefano:</strong> quando pianifichi le uscite in moto con i figli, considera di integrare una camminata nel percorso — due obiettivi in un'uscita.</div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="ex-pisc">
+      <div class="exercise-header" onclick="toggleEx('ex-pisc')">
+        <div class="ex-icon cardio">🏊</div>
+        <div class="ex-meta">
+          <div class="ex-name">Piscina</div>
+          <div class="ex-tag">Cardio · Mobilità · Zero impatto</div>
+        </div>
+        <div class="ex-series">45–60 min</div>
+        <span class="ex-chevron">▼</span>
+      </div>
+      <div class="exercise-body">
+        <div class="step-list">
+          <div class="step"><div class="step-num">1</div><div><strong>Stili consigliati:</strong> crawl (stile libero) o dorso. Entrambi mantengono la colonna in posizione neutra o in leggera estensione — ottimale per l'ernia. Evita la rana se senti fastidio lombare durante il movimento delle gambe a rana.</div></div>
+          <div class="step"><div class="step-num">2</div><div><strong>Struttura della sessione:</strong> 5 min riscaldamento a ritmo blando → 30–40 min nuoto alternando stili → 5 min defaticamento lento. Se nuoti a vasche, alterna una vasca veloce e una lenta.</div></div>
+          <div class="step"><div class="step-num">3</div><div><strong>Acquagym:</strong> se non ami nuotare, 45 min di acquagym sono equivalenti. Il galleggiamento riduce il peso corporeo del 90% in acqua — perfetto per esercizi che a secco sarebbero rischiosi.</div></div>
+          <div class="step"><div class="step-num">4</div><div><strong>Camminata in acqua:</strong> anche semplicemente camminare in acqua alta (petto) a passo veloce per 45 minuti è un allenamento efficace — zero impatto, resistenza dell'acqua, ottimo per dimagrimento.</div></div>
+        </div>
+        <div class="tip-box"><strong>💡 La piscina è il tuo jolly.</strong> Nei periodi di maggiore stress lombare o dopo settimane intense di viaggio, sostituisce qualsiasi altro cardio senza mai sovraccaricare la schiena.</div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="ex-cyc">
+      <div class="exercise-header" onclick="toggleEx('ex-cyc')">
+        <div class="ex-icon cardio">🚴</div>
+        <div class="ex-meta">
+          <div class="ex-name">Cyclette</div>
+          <div class="ex-tag">Cardio · A casa · Zero impatto</div>
+        </div>
+        <div class="ex-series">20–45 min</div>
+        <span class="ex-chevron">▼</span>
+      </div>
+      <div class="exercise-body">
+        <div class="step-list">
+          <div class="step"><div class="step-num">1</div><div><strong>Regolazione del sellino:</strong> fondamentale. Il sellino deve essere ad un'altezza tale che quando il pedale è in basso, il ginocchio è leggermente flesso (non completamente esteso, non molto piegato). Un sellino troppo basso comprime le ginocchia; troppo alto oscilla il bacino.</div></div>
+          <div class="step"><div class="step-num">2</div><div><strong>Postura:</strong> schiena leggermente inclinata in avanti ma non curva a gobba. Le mani tengono il manubrio senza appoggiare tutto il peso — le braccia sono di supporto, non di carico. Il bacino è stabile, non rimbalza.</div></div>
+          <div class="step"><div class="step-num">3</div><div><strong>Come riscaldamento pre-pesi (20 min):</strong> resistenza leggera, cadenza media (70–80 pedalate al minuto). Obiettivo: portare la temperatura corporea su e attivare la circolazione. Non esaurirti prima dei pesi.</div></div>
+          <div class="step"><div class="step-num">4</div><div><strong>Come cardio autonomo (40–45 min):</strong> alterna 5 min a resistenza media + 2 min a resistenza alta. Oppure mantieni una cadenza costante e regolare. L'importante è che il respiro sia leggermente affannoso ma controllato.</div></div>
+          <div class="step"><div class="step-num">5</div><div><strong>Quando usarla:</strong> pioggia, poco tempo, stanchezza post-viaggio, sera tardi. È il cardio da usare quando le alternative richiedono di uscire di casa.</div></div>
+        </div>
+        <div class="tip-box"><strong>💡 Vantaggio chiave:</strong> la cyclette permette di fare cardio mentre guardi qualcosa (video, podcast, lettura). Nei giorni in cui la motivazione è bassa, abbassa la barriera di ingresso — non devi prepararti, non devi uscire, basta salire.</div>
+      </div>
+    </div>
+
+    <div class="exercise-card" id="ex-camm">
+      <div class="exercise-header" onclick="toggleEx('ex-camm')">
+        <div class="ex-icon cardio">🚶</div>
+        <div class="ex-meta">
+          <div class="ex-name">Camminata Veloce (in viaggio)</div>
+          <div class="ex-tag">Cardio leggero · Sempre fattibile</div>
+        </div>
+        <div class="ex-series">20–30 min</div>
+        <span class="ex-chevron">▼</span>
+      </div>
+      <div class="exercise-body">
+        <div class="step-list">
+          <div class="step"><div class="step-num">1</div><div>Passo sostenuto — non passeggiata, non corsa. Dovresti sentire un leggero affanno. Le braccia si muovono in modo naturale e deciso.</div></div>
+          <div class="step"><div class="step-num">2</div><div>Nei giorni di trasferta, approfitta della pausa pranzo o di 30 minuti prima della cena. Un giro intorno all'isolato, un lungomare, un parco.</div></div>
+          <div class="step"><div class="step-num">3</div><div>Anche 20 minuti contano. Non è l'allenamento della settimana — ma è il segnale al corpo che la routine esiste, anche lontano da casa.</div></div>
+        </div>
+        <div class="tip-box"><strong>💡 Valore aggiunto:</strong> dopo una lunga guida, 20 minuti di camminata riattivano la circolazione nelle gambe, riducono la rigidità lombare da seduto e migliorano il recupero per il giorno successivo.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STRETCHING -->
+  <div id="tab-stretch" class="tab-content">
+
+    <div class="section-label">Riscaldamento pre-pesi — Giorno 1 (8–10 min)</div>
+    <div class="alert" style="background:rgba(123,156,255,0.08);border-color:rgba(123,156,255,0.25);border-left-color:#7b9cff;color:#ccd6ff;">
+      Petto · Spalle · Dorso · Core. Eseguire dopo i 5 minuti di cyclette e prima degli esercizi con i pesi.
+    </div>
+
+    <div class="stretch-row">
+      <strong>🔄 Rotazioni delle spalle — 10 avanti + 10 indietro</strong>
+      <span>In piedi, braccia lungo i fianchi. Solleva le spalle verso le orecchie, poi portale indietro e giù disegnando un cerchio ampio e lento. Fai 10 rotazioni in avanti (verso il petto) e 10 all'indietro. Scioglie la cuffia dei rotatori e mobilizza l'articolazione gleno-omerale prima del carico.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>💪 Apertura del petto — 3 × 15 sec</strong>
+      <span>In piedi, intreccia le mani dietro la schiena all'altezza delle natiche. Porta le scapole verso il centro della schiena, abbassa le spalle lontano dalle orecchie e spingi leggermente il petto in avanti. Tieni 15 secondi, rilascia, ripeti tre volte. Controbilancia la postura da seduto in auto e prepara i pettorali all'apertura della panca.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🦅 Gran dorsale — 2 × 20 sec per lato</strong>
+      <span>In piedi, porta il braccio destro teso sopra la testa. Inclinati lateralmente verso sinistra quanto ti è comodo, sentendo lo stiramento lungo il fianco destro dalla spalla all'anca. Mantieni 20 secondi, cambia lato. Il gran dorsale (latissimus dorsi) è il motore principale del rematore — stirarlo prima di caricarlo riduce il rischio di contrattura.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🌀 Pendolo del braccio — 30 sec per lato</strong>
+      <span>Inclina il busto a circa 45° in avanti appoggiandoti con la mano libera a una superficie stabile (parete, panca). Lascia che il braccio penda liberamente verso il pavimento. Inizia piccoli cerchi in senso orario, poi antiorario, poi lievi oscillazioni avanti-indietro e laterali. Il peso del braccio decomprime l'articolazione della spalla e lubrifica la capsula gleno-omerale. Fondamentale se hai mai avuto fastidi alla cuffia dei rotatori.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🐈 Cat-cow lento — 10 ripetizioni con pausa</strong>
+      <span>A quattro zampe. Arrotonda lentamente la schiena verso il soffitto (gatto) e mantieni 3 secondi; poi abbassa il ventre verso il pavimento alzando testa e coccige (cammello) e mantieni 3 secondi. Respira lento. Qui la pausa è più lunga rispetto alla versione mattutina: l'obiettivo non è solo mobilitare ma attivare il controllo segmentale della colonna toracica prima del rematore e della panca.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🔁 Rotazione toracica in quadrupedia — 8 per lato</strong>
+      <span>A quattro zampe. Porta la mano destra dietro la testa, gomito puntato verso il fianco. Ruota lentamente il gomito destro verso il soffitto, aprendo il torace. Tieni 2 secondi in cima, poi chiudi verso il basso portando il gomito verso il gomito di supporto. Esegui 8 rotazioni per lato. Sblocca la mobilità toracica che spesso rimane rigida dopo la guida: una buona rotazione toracica protegge le spalle durante i movimenti orizzontali di spinta.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🤗 Spalla posteriore — 2 × 20 sec per lato</strong>
+      <span>In piedi. Porta il braccio destro teso orizzontalmente davanti al petto. Con il braccio sinistro aggancialo all'altezza del gomito (non del polso) e tira gentilmente verso di te. Senti lo stiramento nel deltoide posteriore e nel sovraspinoso. Tieni 20 secondi, cambia lato. Il deltoide posteriore è il muscolo più trascurato nelle sessioni di petto e spalle — stretchiarlo prima riduce il rischio di squilibrio e dolore alla spalla durante la serie.</span>
+    </div>
+
+    <div class="section-label" style="margin-top:28px;">Riscaldamento pre-pesi — Giorno 4 (8–10 min)</div>
+    <div class="alert" style="background:rgba(196,167,255,0.08);border-color:rgba(196,167,255,0.25);border-left-color:#c4a7ff;color:#e0d4ff;">
+      Gambe · Glutei · Core. Eseguire dopo i 5 minuti di cyclette e prima di squat, RDL e step-up.
+    </div>
+
+    <div class="stretch-row">
+      <strong>🔄 Mobilità dell'anca in quadrupedia — 10 cerchi per lato</strong>
+      <span>A quattro zampe. Tieni il ginocchio sinistro piegato a 90° e disegna cerchi ampi e lenti con esso nell'aria: su, laterale, giù, centro. Prima 10 cerchi in senso orario, poi 10 antiorario. Poi cambia lato. Lubrifica l'articolazione dell'anca che rimane compressa durante le lunghe ore in auto. Se senti clic articolari senza dolore, è normale — continuare.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🧎 Hip flexor stretch — 2 × 25 sec per lato</strong>
+      <span>Posizione di affondo basso: ginocchio destro a terra, piede sinistro avanti con il ginocchio a 90°. Mantieni il busto eretto e spingi il bacino delicatamente in avanti e in basso fino a sentire tensione nella parte anteriore della coscia destra (flessore dell'anca). Tieni 25 secondi. Questo è l'esercizio più importante del Giorno 4: i flessori dell'anca accorciati da ore di seduta tirano anteriormente la pelvi e aumentano la lordosi lombare, aggravando la pressione sul disco L5S1. Non saltarlo mai, specie dopo una trasferta.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🪑 Squat profondo con appoggio — 1 × 30 sec</strong>
+      <span>Tieni una maniglia, una porta aperta o una panca con entrambe le mani. Scendi lentamente in un accosciata profonda lasciando che i talloni rimangano a terra (o con un piccolo rialzo se le caviglie sono rigide). Mantieni 30 secondi respirando lentamente. Poi rialzati in modo controllato. Apre le anche, le caviglie e la zona lombare bassa contemporaneamente. Se i talloni non toccano terra: esegui comunque tenendo il supporto — migliorerà con le settimane.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🍐 Piriforme — 2 × 25 sec per lato</strong>
+      <span>Sdraiato supino. Incrocia la caviglia destra sul ginocchio sinistro (posizione "figura 4"). Porta il ginocchio sinistro verso il petto afferrando la coscia con entrambe le mani. Senti lo stiramento nel gluteo destro. Il piriforme è un muscolo piccolo ma fondamentale: quando è teso, comprime il nervo sciatico. Prima del Giorno 4 stirarlo è prevenzione diretta del dolore sciatico durante squat e step-up.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🌉 Glute bridge di attivazione — 10 ripetizioni lente</strong>
+      <span>Sdraiato supino, ginocchia piegate, piedi a terra. Solleva i fianchi contraendo i glutei, mantieni 2 secondi in cima stringendo bene, poi scendi lentamente. Non è una serie di allenamento: è un'attivazione. Il gluteo non è un muscolo che "parte" spontaneamente — dopo ore seduto è inibito e lascia lavorare la schiena al suo posto. Queste 10 ripetizioni lente lo "accendono" prima che il carico arrivi.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🐈 Cat-cow con enfasi lombare — 8 ripetizioni</strong>
+      <span>Come la versione del Giorno 1, ma con attenzione deliberata alla zona lombare bassa. Nella posizione cammello, spingi il coccige verso l'alto con cura — senti l'apertura vertebrale a L5S1. Nella posizione gatto, arrotonda la zona lombare il più possibile. 8 ripetizioni lente. Poi mantieni la posizione gatto per 5 secondi aggiuntivi prima di alzarti.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🦵 Hamstring in piedi — 2 × 20 sec per lato</strong>
+      <span>In piedi davanti alla panca piana. Appoggia il tallone destro sulla panca (o su una superficie a 40–50 cm da terra). Mantieni la schiena in posizione neutra (non curva) e inclina leggermente il busto in avanti tenendo il torace alto. Senti la tensione nella parte posteriore della coscia destra. Non cercare di toccare il piede — è lo stiramento del femorale che conta, non la profondità. Schiena curva = stiramento della schiena, non del femorale.</span>
+    </div>
+
+    <div class="section-label" style="margin-top:28px;">Riscaldamento pre-trekking / pre-nuoto (6–8 min)</div>
+    <div class="alert" style="background:rgba(232,197,71,0.07);border-color:rgba(232,197,71,0.25);border-left-color:#e8c547;color:#f5e49a;">
+      Due varianti: scegli quella che corrisponde all'attività del giorno. Possono essere eseguite a casa prima di uscire oppure direttamente all'esterno o in piscina.
+    </div>
+
+    <div class="stretch-row">
+      <strong>🏔️ PRE-TREKKING — Polpaccio contro il muro — 2 × 20 sec per lato</strong>
+      <span>Appoggia le mani al muro. Porta il piede destro indietro tenendo il tallone a terra e il ginocchio teso. Spingi contro il muro come per farlo cedere — senti lo stiramento nel polpaccio (gastrocnemio). Tieni 20 secondi. In discesa il polpaccio lavora come freno eccentrico su ogni passo: se è rigido, si affatica prima e trema nelle gambe. Questo stretching è prevenzione diretta della fatica in discesa.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🏔️ PRE-TREKKING — Hip flexor in piedi — 20 sec per lato</strong>
+      <span>Affondo breve eseguibile anche sul sentiero prima di partire. Piede sinistro avanti, piede destro indietro. Abbassa leggermente il ginocchio posteriore verso il basso e spingi il bacino in avanti. Non serve toccare terra — anche un affondo parziale stirà i flessori dell'anca. Utile specie se arrivi in auto al punto di partenza: 30–40 minuti seduto con i muscoli freddi prima di attaccare una salita è una combinazione rischiosa.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🏔️ PRE-TREKKING — Rotazioni delle caviglie — 10 per lato</strong>
+      <span>Seduto su un sasso o in piedi appoggiato a qualcosa. Solleva il piede da terra e disegna cerchi ampi con la caviglia: 10 in senso orario, 10 antiorario. Poi piedi più grandi. La caviglia è il primo ammortizzatore nel trekking su terreno sconnesso. Una caviglia rigida trasferisce il lavoro al ginocchio e poi alla schiena — questo esercizio prepara i legamenti alla variabilità del terreno.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🏔️ PRE-TREKKING — Quadricipite in piedi — 2 × 20 sec per lato</strong>
+      <span>In piedi (appoggiati a un albero o al muro se necessario). Porta il tallone destro verso il gluteo tenendo la caviglia con la mano destra. Ginocchia allineate — il ginocchio che si stira non deve spostarsi verso l'esterno o l'interno. Tieni 20 secondi. Il quadricipite è il muscolo che lavora di più in discesa — stirarlo prima del trekking riduce il rischio di rigidità nelle gambe durante la discesa.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🏔️ PRE-TREKKING — Rotazioni del busto — 10 lente</strong>
+      <span>In piedi, piedi alla larghezza delle spalle, mani ai fianchi. Ruota il busto verso destra il più possibile, poi verso sinistra, lentamente. 10 rotazioni complete. La colonna toracica durante il trekking lavora come contropeso del bacino — scioglierla migliora il ritmo del passo e riduce la fatica alla schiena nelle salite lunghe.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🏊 PRE-NUOTO — Rotazioni delle spalle — 15 avanti + 15 indietro</strong>
+      <span>Come nel riscaldamento del Giorno 1, ma con ampiezza massima e velocità leggermente più lenta. L'acqua offre resistenza in tutte le direzioni — una spalla non riscaldata in piscina accumula stress sulla cuffia dei rotatori molto più velocemente che a secco. Mai tuffarsi senza avere le spalle calde.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🏊 PRE-NUOTO — Gran dorsale — 2 × 20 sec per lato</strong>
+      <span>Identico alla versione Giorno 1: braccio teso sopra la testa, inclinazione laterale controlata. Nel nuoto a crawl il gran dorsale è il muscolo che tira il braccio attraverso l'acqua in ogni bracciata. Stirarlo prima di entrare in vasca migliora l'ampiezza della bracciata e riduce la probabilità di contrattura nella prima vasca a freddo.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🏊 PRE-NUOTO — Torsioni del busto in piedi — 10 per lato</strong>
+      <span>In piedi, braccia aperte a croce all'altezza delle spalle. Ruota il busto verso destra portando il braccio sinistro davanti e il destro dietro, poi verso sinistra. 10 rotazioni per lato, lente e ampie. La rotazione del busto è il motore del crawl e del dorso: ogni bracciata efficiente inizia da una rotazione del tronco. Riscaldarla migliora l'efficienza tecnica fin dalla prima vasca.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🏊 PRE-NUOTO — Collo — 2 × 15 sec per lato</strong>
+      <span>In piedi o seduto. Inclina lentamente la testa verso la spalla destra avvicinando l'orecchio alla spalla (non sollevare la spalla). Senti lo stiramento sul lato sinistro del collo. Tieni 15 secondi. Nel crawl la rotazione del capo per respirare coinvolge i muscoli del collo in modo asimmetrico — stirarli prima riduce il rischio di tensione cervicale durante la sessione.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🏊 PRE-NUOTO — Apertura del petto — 2 × 15 sec</strong>
+      <span>Mani intrecciate dietro la schiena, scapole avvicinate, petto in avanti. Tieni 15 secondi, rilascia, ripeti. In piscina la postura "chiusa" in avanti (spalle arrotondate) ostacola la bracciata e sovraffatica il deltoide anteriore. Questo stretching ricrea l'allineamento corretto delle spalle prima di entrare in acqua.</span>
+    </div>
+
+    <div class="section-label" style="margin-top:28px;">Routine lombare — ogni mattina (10 min)</div>
+    <div class="alert">
+      Questa routine è prioritaria nei giorni di viaggio in auto. La seduta prolungata comprime i dischi intervertebrali — 10 minuti di mobilità la mattina proteggono la schiena durante tutta la giornata.
+    </div>
+
+    <div class="stretch-row">
+      <strong>🐈 Gatto-Cammello — 10 ripetizioni lente</strong>
+      <span>A quattro zampe. Arrotonda la schiena verso il soffitto (gatto) tenendo 3 secondi, poi abbassa il ventre verso il pavimento e alza la testa (cammello) tenendo 3 secondi. Movimento fluido, respiro lento. Mobilizza tutta la colonna.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🦵 Ginocchia al Petto — 30 secondi per lato</strong>
+      <span>Sdraiato supino. Porta un ginocchio al petto tenendolo con entrambe le mani. L'altra gamba è distesa o con il piede a terra. Senti lo stiramento nella zona lombare e nel gluteo. Poi passa all'altro lato. Poi entrambe le ginocchia insieme.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🍐 Piriforme (Figura 4) — 30 secondi per lato</strong>
+      <span>Sdraiato supino. Incrocia la caviglia destra sul ginocchio sinistro. Porta il ginocchio sinistro verso il petto afferrando la coscia con entrambe le mani. Senti lo stiramento nel gluteo destro e nel piriforme. Il piriforme teso comprime il nervo sciatico — questo stretching è preventivo fondamentale.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🌀 Rotazione Lombare — 5 per lato</strong>
+      <span>Sdraiato supino, ginocchia piegate, piedi a terra. Lascia cadere le ginocchia verso destra tenendo le spalle a terra. Mantieni 5 secondi. Poi verso sinistra. Movimento lento, non brusco. Mobilizza le faccette articolari lombari.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🧘 Child's Pose (Posizione del Bambino) — 45 secondi</strong>
+      <span>Inginocchiati, poi porta i glutei verso i talloni e le braccia in avanti sul pavimento. La fronte tocca il tappetino. Respira lentamente. Decomprime la colonna lombare e stiramento del gran dorsale. Ideale come chiusura della routine mattutina.</span>
+    </div>
+
+    <div class="section-label" style="margin-top: 24px;">Stretching post-allenamento pesi (5–8 min)</div>
+
+    <div class="stretch-row">
+      <strong>🦵 Quadricipite in piedi — 30 sec per lato</strong>
+      <span>In piedi (appoggiati alla parete se serve). Porta il piede verso il gluteo tenendo la caviglia. Ginocchia allineate. Per le gambe dopo il Giorno 4.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🐶 Femorale da supino — 30 sec per lato</strong>
+      <span>Sdraiato. Porta la gamba dritta verso il soffitto tenendo il polpaccio o la coscia. Senti lo stiramento dietro la coscia. Non forzare il ginocchio in estensione completa.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>💪 Gran Pettorale — 20 sec per lato</strong>
+      <span>Appoggia l'avambraccio verticalmente su uno stipite. Ruota leggermente il corpo verso l'esterno finché senti lo stiramento sul petto. Per dopo il Giorno 1.</span>
+    </div>
+
+    <div class="stretch-row">
+      <strong>🦅 Gran Dorsale — 30 secondi</strong>
+      <span>Tieni un supporto fisso davanti a te (porta, palo). Piega le ginocchia, inclina il busto in avanti e lascia che il peso del corpo stiri il grande dorsale. Senti lo stiramento sui fianchi e lungo i lati della schiena.</span>
+    </div>
+  </div>
+
+  <!-- PROGRESSIVITÀ -->
+  <div id="tab-progressivita" class="tab-content">
+    <div class="section-label">Piano di progressione — 3 Fasi</div>
+
+    <div class="prog-block">
+      <div class="prog-phase">
+        <span class="phase-badge fase1">Fase 1</span>
+        <span class="phase-weeks">Settimane 1–4 (Giugno)</span>
+      </div>
+      <div class="prog-content">
+        <strong>Obiettivo: costruire la tecnica, abituare i tessuti.</strong>
+        <ul>
+          <li>Carichi al <strong>60–65% del massimo percepito</strong> — dovresti riuscire a fare 2–3 ripetizioni in più di quelle programmate</li>
+          <li>Recupero tra le serie: <strong>90 secondi</strong></li>
+          <li>Priorità assoluta alla forma — meglio fermarsi prima che cedere sulla tecnica</li>
+          <li>Pesi: 3 sessioni a settimana, mai in giorni consecutivi</li>
+          <li>Cardio: trekking senza zaino, piscina o cyclette a ritmo moderato</li>
+          <li>RDL: <strong>escluso</strong> in questa fase</li>
+          <li>Plank: parti da 3×20 sec e aggiungi 5 sec a settimana</li>
+          <li>Bird-Dog e Dead Bug: movimenti lentissimi, range ridotto se necessario</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="prog-block">
+      <div class="prog-phase">
+        <span class="phase-badge fase2">Fase 2</span>
+        <span class="phase-weeks">Settimane 5–10 (Luglio–metà Agosto)</span>
+      </div>
+      <div class="prog-content">
+        <strong>Obiettivo: aumentare il volume e il carico progressivamente.</strong>
+        <ul>
+          <li>Carichi al <strong>70–75%</strong> — le ultime 2 ripetizioni devono essere impegnative ma non disperate</li>
+          <li>Recupero tra le serie: <strong>60–75 secondi</strong></li>
+          <li>Aggiungi 1–2 kg per esercizio ogni volta che completi tutte le serie con buona forma</li>
+          <li>Introduce il RDL con manubri leggeri (solo nei giorni asintomatici)</li>
+          <li>Trekking: introduce lo zaino da 3 kg nelle uscite da 90 min</li>
+          <li>Plank: target 3×45 secondi</li>
+          <li>Glute Bridge: prova ad aggiungere un manubrio sull'anca (leggero)</li>
+          <li>Squat: prova la versione con manubri ai fianchi oltre al goblet squat</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="prog-block">
+      <div class="prog-phase">
+        <span class="phase-badge fase3">Fase 3</span>
+        <span class="phase-weeks">Settimane 11+ (Fine Agosto e oltre)</span>
+      </div>
+      <div class="prog-content">
+        <strong>Obiettivo: consolidare la forza, aumentare il cardio.</strong>
+        <ul>
+          <li>Carichi al <strong>75–80%</strong> — le serie sono sfidanti</li>
+          <li>Recupero: <strong>60 secondi</strong></li>
+          <li>Puoi iniziare a aggiungere una quarta serie agli esercizi principali (panca, squat, rematore)</li>
+          <li>Trekking: zaino 5 kg, uscite più lunghe e impegnative</li>
+          <li>Plank: target 3×60 secondi. Poi introduce il plank laterale</li>
+          <li>Cyclette: inizia sessioni HIIT leggere (2 min medio + 1 min alto × 8 cicli)</li>
+          <li>Valuta con il tuo fisioterapista se introdurre il pull-down alla macchina (se hai accesso a palestra)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section-label" style="margin-top: 8px;">Principio guida sulla progressione dei carichi</div>
+    <div class="prog-block">
+      <div class="prog-content">
+        La regola del <strong>doppio test</strong>: aumenta il peso solo quando riesci a completare tutte le serie programmate con la forma corretta E le ultime due ripetizioni ti sembrano gestibili. Se una delle due condizioni non è soddisfatta, rimani al peso attuale un'altra settimana.
+        <br><br>
+        <strong>Non aumentare mai due parametri insieme.</strong> Se aumenti il peso, mantieni serie e ripetizioni uguali. Se aumenti le ripetizioni, mantieni il peso. Se aggiungi una serie, riduci il peso del 10%.
+      </div>
+    </div>
+  </div>
+
+  <!-- REGOLE -->
+  <div id="tab-regole" class="tab-content">
+    <div class="section-label">Regole fondamentali</div>
+
+    <div class="rule-card">
+      <div class="rule-icon">🔥</div>
+      <div class="rule-content">
+        <strong>Sempre riscaldamento, sempre</strong>
+        10 minuti prima di ogni sessione pesi: 5 min cyclette a bassa intensità + stretching lombare mattutino completo. Mai iniziare i pesi a freddo con l'ernia L5S1.
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-icon">📅</div>
+      <div class="rule-content">
+        <strong>Mai due sessioni pesi consecutive</strong>
+        I muscoli crescono nel riposo, non nell'allenamento. Almeno 48 ore tra una sessione pesi e l'altra. Il cardio (trekking, piscina, cyclette) può essere fatto anche nei giorni di recupero dai pesi.
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-icon">⚡</div>
+      <div class="rule-content">
+        <strong>Forma prima del peso, sempre</strong>
+        Se la tecnica si deteriora, il peso è troppo alto. Riduci del 10–15% e ricostruisci. Un infortunio ti ferma settimane — la tecnica impeccabile ti porta avanti per anni.
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-icon">🧠</div>
+      <div class="rule-content">
+        <strong>Distinguere dolore da fatica muscolare</strong>
+        Il bruciore muscolare (durante l'esercizio) e l'indolenzimento il giorno dopo (DOMS) sono normali. Il dolore acuto, pungente o che irradia — non lo è. Fermati e valuta.
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-icon">🌙</div>
+      <div class="rule-content">
+        <strong>Il recupero è parte dell'allenamento</strong>
+        Sonno 7–8 ore, proteine sufficienti (obiettivo ~1.6–2g per kg di peso corporeo), idratazione. Senza recupero, il corpo non si adatta.
+      </div>
+    </div>
+
+    <div class="section-label" style="margin-top: 8px;">Protocollo per il dolore lombare</div>
+
+    <div class="pain-card">
+      <div class="pain-level green">🟢 Nessun dolore — situazione normale</div>
+      <div class="pain-desc">Allena normalmente seguendo il piano. Includi RDL se previsto.</div>
+    </div>
+
+    <div class="pain-card">
+      <div class="pain-level yellow">🟡 Fastidio lieve (1–3/10)</div>
+      <div class="pain-desc">Elimina RDL e squat con peso. Sostituisci con glute bridge, bird-dog, dead bug. Cardio solo piscina o cyclette. Aggiungi stretching lombare mattino e sera.</div>
+    </div>
+
+    <div class="pain-card">
+      <div class="pain-level red">🔴 Dolore moderato-forte (4+/10) o irradiazione</div>
+      <div class="pain-desc">Stop ai pesi. Solo stretching lombare delicato (gatto-cammello, ginocchia al petto) e camminate leggere pianeggianti. Se il dolore non migliora in 48–72 ore, contatta il tuo specialista. Non forzare.</div>
+    </div>
+
+    <div class="section-label" style="margin-top: 8px;">Nei giorni di trasferta</div>
+
+    <div class="rule-card">
+      <div class="rule-icon">🚗</div>
+      <div class="rule-content">
+        <strong>Stretching lombare mattutino — sempre, anche in hotel</strong>
+        10 minuti sul pavimento della camera prima di uscire. Gatto-cammello, ginocchia al petto, piriforme, rotazione lombare. Protegge la schiena dalle ore in auto che seguono. Non saltarlo mai nei giorni di viaggio.
+      </div>
+    </div>
+
+    <div class="rule-card">
+      <div class="rule-icon">⏱️</div>
+      <div class="rule-content">
+        <strong>20 minuti contano</strong>
+        Una camminata veloce di 20 minuti in pausa pranzo è meglio di non fare nulla. Plank + bird-dog + glute bridge in hotel sono meglio di zero. La costanza nel tempo batte l'intensità nelle singole sessioni.
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="footer">
+  Programma personalizzato · Ernia discale L5S1 sicuro<br>
+  Aggiorna i carichi ogni 4 settimane · Ascolta il corpo<br>
+  <span style="font-size:11px;opacity:0.5;">v2 — stretching pre-allenamento aggiunto</span>
+</div>
+
+<script>
+  function switchTab(name) {
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  function toggleEx(id) {
+    const card = document.getElementById(id);
+    card.classList.toggle('open');
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('service-worker.js')
+        .catch(err => console.log('SW error:', err));
+    });
+  }
+</script>
+</body>
+</html>
